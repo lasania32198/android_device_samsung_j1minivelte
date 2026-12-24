@@ -11,8 +11,7 @@ TARGET_ARCH := arm
 TARGET_ARCH_VARIANT := armv7-a-neon
 TARGET_CPU_ABI := armeabi-v7a
 TARGET_CPU_ABI2 := armeabi
-TARGET_CPU_VARIANT := generic
-TARGET_CPU_VARIANT_RUNTIME := generic
+TARGET_CPU_VARIANT := cortex-a7
 
 # APEX
 OVERRIDE_TARGET_FLATTEN_APEX := true
@@ -54,6 +53,8 @@ BOARD_HAS_LARGE_FILESYSTEM := true
 BOARD_SYSTEMIMAGE_PARTITION_TYPE := ext4
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+# Legacy non-Treble layout: no separate vendor partition has been confirmed.
+# Vendor-targeted files should remain under system/vendor for this device.
 TARGET_COPY_OUT_VENDOR := vendor
 
 # Filesystems
