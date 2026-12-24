@@ -1,0 +1,75 @@
+name: J106F bring-up checks
+
+on:
+  push:
+    branches:
+      - lineage-16.0-bringup
+  pull_request:
+    branches:
+      - lineage-16.0-bringup
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  device-tree:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device/samsung/j1minivelte
+
+      - name: Checkout Samsung J106F kernel
+        uses: actions/checkout@v4
+        with:
+          repository: lasania32198/android_kernel_samsung_j1minivelte
+          ref: main
+          path: kernel/samsung/j1minivelte
+
+      - name: Checkout J106F vendor files
+        uses: actions/checkout@v4
+        with:
+          repository: lasania32198/android_vendor_samsung_j1minivelte
+          ref: lineage-16.0-bringup
+          path: vendor/samsung/j1minivelte
+
+      - name: Check shell scripts and dependency manifest
+        working-directory: device/samsung/j1minivelte
+        run: |
+          bash -n extract-files.sh
+          bash -n setup-makefiles.sh
+          python3 -m json.tool lineage.dependencies >/dev/null
+
+      - name: Verify device and kernel configuration agree
+        run: |
+          grep -q '^CONFIG_MACH_J1MINIVELTE=y$' kernel/samsung/j1minivelte/arch/arm/configs/j1minivelte_defconfig
+          grep -q '^CONFIG_MACH_SP9830I=y$' kernel/samsung/j1minivelte/arch/arm/configs/j1minivelte_defconfig
+          grep -q '^CONFIG_ANDROID_BINDER_IPC_32BIT=y$' kernel/samsung/j1minivelte/arch/arm/configs/j1minivelte_defconfig
+          ! grep -q '^TARGET_USES_64_BIT_BINDER := true$' device/samsung/j1minivelte/BoardConfig.mk
+          ! grep -q '^ALLOW_MISSING_DEPENDENCIES := true$' device/samsung/j1minivelte/BoardConfig.mk
+
+      - name: Verify vendor blob source paths
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          vendor = Path("vendor/samsung/j1minivelte")
+          makefile = vendor / "j1minivelte-vendor-blobs.mk"
+          wrapper = vendor / "j1minivelte" / "j1minivelte-vendor.mk"
+          text = makefile.read_text()
+          refs = re.findall(
+              r"^\\s*vendor/samsung/j1minivelte/([^:\\s]+):",
+              text,
+              flags=re.MULTILINE,
+          )
+          missing = [path for path in refs if not (vendor / path).is_file()]
+          if missing:
+              raise SystemExit("Missing vendor blobs:\\n" + "\\n".join(missing))
+          expected = "vendor/samsung/j1minivelte/j1minivelte-vendor-blobs.mk"
+          if expected not in wrapper.read_text():
+              raise SystemExit("Vendor wrapper points to the wrong generated makefile")
+          print(f"Verified {len(refs)} proprietary source files.")
+          PY
