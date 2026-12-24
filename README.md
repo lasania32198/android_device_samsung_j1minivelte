@@ -13,10 +13,12 @@ Target: **LineageOS 16.0 (Android 9 Pie)**
 | --- | --- | --- |
 | Device | `lasania32198/android_device_samsung_j1minivelte` | `device/samsung/j1minivelte` |
 | Kernel | `lasania32198/android_kernel_samsung_j1minivelte` | `kernel/samsung/j1minivelte` |
-| Vendor | `lasania32198/android_vendor_samsung_j1minivelte` | `vendor/samsung/j1minivelte` |
+| Vendor | `lasania32198/android_vendor_samsung_j1minivelte` | `vendor/samsung` (device files under `j1minivelte/`) |
 
 The `lineage.dependencies` file tracks the Samsung J106F kernel and the
-J106F vendor repository. The Samsung kernel source (Linux 3.10.65) and its
+J106F vendor repository. The vendor repository intentionally checks out at
+`vendor/samsung` because it contains both the root blob makefile and the
+`j1minivelte/` device directory. The Samsung kernel source (Linux 3.10.65) and its
 `j1minivelte_defconfig` remain the primary kernel baseline.
 
 The Samsung J3 `j3xnlte` / SHARKLS tree is reference material only. It is
@@ -35,6 +37,8 @@ not a drop-in device configuration.
 - [x] Fix the vendor wrapper's include path.
 - [x] Remove an unused stale vendor makefile that referenced OMAP4 /
       PowerVR SGX540 files rather than the J106F Spreadtrum platform.
+- [x] Add GitHub Actions checks for shell syntax, kernel/device agreement,
+      dependency JSON, and proprietary blob source paths.
 - [ ] Recover or rebuild a J106F-correct `proprietary-files.txt`.
 - [ ] Validate all proprietary blobs against stock J106F firmware.
 - [ ] Add and validate Android init, fstab, ueventd, and SELinux policy.
