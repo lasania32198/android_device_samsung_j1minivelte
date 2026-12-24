@@ -1,14 +1,10 @@
-#
-# Copyright (C) 2025 The Android Open Source Project
-# Copyright (C) 2025 SebaUbuntu's TWRP device tree generator
-#
 # SPDX-License-Identifier: Apache-2.0
 #
+# LineageOS product definitions for Samsung Galaxy J1 Mini Prime (SM-J106F).
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/omni_j1minivelte.mk
+    $(LOCAL_DIR)/lineage_j1minivelte.mk
 
 COMMON_LUNCH_CHOICES := \
-    omni_j1minivelte-user \
-    omni_j1minivelte-userdebug \
-    omni_j1minivelte-eng
+    lineage_j1minivelte-userdebug \
+    lineage_j1minivelte-eng
