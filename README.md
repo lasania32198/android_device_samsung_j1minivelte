@@ -5,8 +5,7 @@ Device codename: `j1minivelte`
 Platform family: Spreadtrum SC9830I / SCX35L  
 Target: **LineageOS 16.0 (Android 9 Pie)**
 
-> This is an active bring-up tree, not a claim of a bootable ROM. The
-> product scaffolding is being prepared before the first full build.
+> Active bring-up tree. This is not yet a claim of a bootable ROM.
 
 ## Source repositories
 
@@ -16,9 +15,11 @@ Target: **LineageOS 16.0 (Android 9 Pie)**
 | Kernel | `lasania32198/android_kernel_samsung_j1minivelte` | `kernel/samsung/j1minivelte` |
 | Vendor | `lasania32198/android_vendor_samsung_j1minivelte` | `vendor/samsung/j1minivelte` |
 
-The Samsung J106F kernel source (Linux 3.10.65) and its
-`j1minivelte_defconfig` are the primary kernel baseline. The J3
-(`j3xnlte`) / SHARKLS device tree is reference material only. It is
+The `lineage.dependencies` file tracks the Samsung J106F kernel and the
+J106F vendor repository. The Samsung kernel source (Linux 3.10.65) and its
+`j1minivelte_defconfig` remain the primary kernel baseline.
+
+The Samsung J3 `j3xnlte` / SHARKLS tree is reference material only. It is
 not a drop-in device configuration.
 
 ## Current state
@@ -26,10 +27,16 @@ not a drop-in device configuration.
 - [x] Register a LineageOS product and lunch targets.
 - [x] Add the initial phone product makefile.
 - [x] Point the board configuration at the J106F Samsung kernel source.
-- [x] Correct the device-tree Binder setting to match the kernel's
+- [x] Match the device-tree Binder setting to the kernel's
       `CONFIG_ANDROID_BINDER_IPC_32BIT=y`.
-- [x] Hook in the existing J106F vendor makefile when present.
-- [ ] Validate the complete proprietary blob list against the vendor tree.
+- [x] Add repo dependencies for the J106F kernel and vendor projects.
+- [x] Fix vendor blob source paths to match the actual
+      `proprietary/` directory layout.
+- [x] Fix the vendor wrapper's include path.
+- [x] Remove an unused stale vendor makefile that referenced OMAP4 /
+      PowerVR SGX540 files rather than the J106F Spreadtrum platform.
+- [ ] Recover or rebuild a J106F-correct `proprietary-files.txt`.
+- [ ] Validate all proprietary blobs against stock J106F firmware.
 - [ ] Add and validate Android init, fstab, ueventd, and SELinux policy.
 - [ ] Validate graphics, audio, camera, GPS, Wi-Fi, Bluetooth, and RIL
       configuration against J106F-specific sources.
@@ -43,19 +50,22 @@ not a drop-in device configuration.
 - This is a non-Treble device. A GSI is not the bring-up target.
 - The kernel is ARM32. The Samsung defconfig enables 32-bit Binder IPC;
   do not set `TARGET_USES_64_BIT_BINDER := true`.
-- The current board file retains the existing separated DT image and
-  boot geometry as provisional values. They must not be treated as
-  verified until compared with stock firmware.
-- The vendor repository contains a generated blob makefile and a
-  device-specific wrapper at
-  `vendor/samsung/j1minivelte/j1minivelte-vendor.mk`.
+- The board file retains the existing separated DT image and boot geometry
+  as provisional values. Verify them against stock firmware before flashing.
+- The vendor repo's current blob list now points into its committed
+  `proprietary/` directory. The old OMAP4/SGX540 blob list was stale and
+  has been removed from the bring-up branch.
+- The extraction helper still needs a J106F-correct `proprietary-files.txt`.
+  Do not regenerate proprietary files from the J3 donor list or assume
+  that a copied vendor makefile proves the blobs came from this exact model.
 - Do not copy J320F/J320FN-specific NFC, camera, display, radio, or
   partition settings into this tree without J106F evidence.
 
 ## Build outline
 
-Sync a LineageOS 16.0 source tree, then place the three repositories at
-the paths listed above. From the Android source root:
+Sync a LineageOS 16.0 source tree and let the device's
+`lineage.dependencies` file fetch the kernel and vendor repositories.
+From the Android source root:
 
 ```bash
 source build/envsetup.sh
