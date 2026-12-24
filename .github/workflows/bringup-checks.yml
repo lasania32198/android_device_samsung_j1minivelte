@@ -33,7 +33,7 @@ jobs:
         with:
           repository: lasania32198/android_vendor_samsung_j1minivelte
           ref: lineage-16.0-bringup
-          path: vendor/samsung/j1minivelte
+          path: vendor/samsung
 
       - name: Check shell scripts and dependency manifest
         working-directory: device/samsung/j1minivelte
@@ -56,7 +56,7 @@ jobs:
           from pathlib import Path
           import re
 
-          vendor = Path("vendor/samsung/j1minivelte")
+          vendor = Path("vendor/samsung")
           makefile = vendor / "j1minivelte-vendor-blobs.mk"
           wrapper = vendor / "j1minivelte" / "j1minivelte-vendor.mk"
           text = makefile.read_text()
@@ -65,10 +65,11 @@ jobs:
               text,
               flags=re.MULTILINE,
           )
-          missing = [path for path in refs if not (vendor / path).is_file()]
+          proprietary = vendor / "j1minivelte"
+          missing = [path for path in refs if not (proprietary / path).is_file()]
           if missing:
               raise SystemExit("Missing vendor blobs:\n" + "\n".join(missing))
-          expected = "vendor/samsung/j1minivelte/j1minivelte-vendor-blobs.mk"
+          expected = "vendor/samsung/j1minivelte-vendor-blobs.mk"
           if expected not in wrapper.read_text():
               raise SystemExit("Vendor wrapper points to the wrong generated makefile")
           print(f"Verified {len(refs)} proprietary source files.")
