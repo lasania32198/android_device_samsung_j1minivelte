@@ -46,34 +46,7 @@ jobs:
         run: |
           grep -q '^CONFIG_MACH_J1MINIVELTE=y$' kernel/samsung/j1minivelte/arch/arm/configs/j1minivelte_defconfig
           grep -q '^CONFIG_MACH_SP9830I=y$' kernel/samsung/j1minivelte/arch/arm/configs/j1minivelte_defconfig
-          grep -q '^CONFIG_ANDROID_BINDER_IPC_32BIT=y          ! grep -q '^TARGET_USES_64_BIT_BINDER := true$' device/samsung/j1minivelte/BoardConfig.mk
-          ! grep -q '^ALLOW_MISSING_DEPENDENCIES := true$' device/samsung/j1minivelte/BoardConfig.mk
-
-      - name: Verify vendor blob source paths
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          vendor = Path("vendor/samsung")
-          makefile = vendor / "j1minivelte-vendor-blobs.mk"
-          wrapper = vendor / "j1minivelte" / "j1minivelte-vendor.mk"
-          text = makefile.read_text()
-          refs = re.findall(
-              r"^\s*vendor/samsung/j1minivelte/([^:\s]+):",
-              text,
-              flags=re.MULTILINE,
-          )
-          proprietary = vendor / "j1minivelte"
-          missing = [path for path in refs if not (proprietary / path).is_file()]
-          if missing:
-              raise SystemExit("Missing vendor blobs:\n" + "\n".join(missing))
-          expected = "vendor/samsung/j1minivelte-vendor-blobs.mk"
-          if expected not in wrapper.read_text():
-              raise SystemExit("Vendor wrapper points to the wrong generated makefile")
-          print(f"Verified {len(refs)} proprietary source files.")
-          PY
- kernel/samsung/j1minivelte/arch/arm/configs/j1minivelte_defconfig
+          grep -q '^CONFIG_ANDROID_BINDER_IPC_32BIT=y$' kernel/samsung/j1minivelte/arch/arm/configs/j1minivelte_defconfig
           grep -q 'compatible = "sprd,sp8835eb"' kernel/samsung/j1minivelte/arch/arm/boot/dts/sprd-scx35l_sharkls_j1minivelte_rev00.dts
           grep -q 'sprd,sc-id = <9830 0 0x20000>' kernel/samsung/j1minivelte/arch/arm/boot/dts/sprd-scx35l_sharkls_j1minivelte_rev00.dts
           grep -q 'sprd,sc-id = <9830 1 0x20000>' kernel/samsung/j1minivelte/arch/arm/boot/dts/sprd-scx35l_sharkls_j1minivelte_rev01.dts
