@@ -32,6 +32,8 @@ not a drop-in device configuration.
 - [x] Match the device-tree Binder setting to the kernel's
       `CONFIG_ANDROID_BINDER_IPC_32BIT=y`.
 - [x] Add repo dependencies for the J106F kernel and vendor projects.
+- [x] Document the two Samsung J106F DTB revisions and board identity in
+      [DTB_BRINGUP.md](DTB_BRINGUP.md).
 - [x] Fix vendor blob source paths to match the actual
       `proprietary/` directory layout.
 - [x] Fix the vendor wrapper's include path.
