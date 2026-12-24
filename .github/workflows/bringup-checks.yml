@@ -61,13 +61,13 @@ jobs:
           wrapper = vendor / "j1minivelte" / "j1minivelte-vendor.mk"
           text = makefile.read_text()
           refs = re.findall(
-              r"^\\s*vendor/samsung/j1minivelte/([^:\\s]+):",
+              r"^\s*vendor/samsung/j1minivelte/([^:\s]+):",
               text,
               flags=re.MULTILINE,
           )
           missing = [path for path in refs if not (vendor / path).is_file()]
           if missing:
-              raise SystemExit("Missing vendor blobs:\\n" + "\\n".join(missing))
+              raise SystemExit("Missing vendor blobs:\n" + "\n".join(missing))
           expected = "vendor/samsung/j1minivelte/j1minivelte-vendor-blobs.mk"
           if expected not in wrapper.read_text():
               raise SystemExit("Vendor wrapper points to the wrong generated makefile")
